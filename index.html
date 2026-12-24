@@ -23,6 +23,9 @@
 <select id="category">
 <option>מוצר</option><option>שירות</option><option>אוכל</option><option>דיגיטל / אתר / אפליקציה</option><option>אחר</option>
 </select></label>
+<label>הערות חופשיות לניתוח עמוק
+<textarea id="notes" maxlength="1500" rows="5" placeholder="כתוב כל מה שחשוב: למי מוכרים, מחיר, עלויות, איך מייצרים/נותנים את השירות, מתחרים, זמן שיש לך ומה כבר בדקת"></textarea>
+</label>
 <button class="primary" id="startBtn">בדוק את הרעיון שלי ←</button>
 <p class="note">חינם • בלי הרשמה • לוקח פחות מדקה</p>
 </section>
@@ -44,6 +47,13 @@
 <div class="card"><h3>✅ נקודות חזקות</h3><ul id="strengths"></ul></div>
 <div class="card warn"><h3>⚠️ סיכונים שכדאי לדעת</h3><ul id="risks"></ul></div>
 <div class="card"><h3>🚩 הצעדים הבאים שלך</h3><ol id="steps"></ol></div>
+<div class="card aiCard">
+<h3>🧠 ניתוח עמוק של AI</h3>
+<p>ה-AI יקרא את הרעיון וההערות, יחשוב על קהל, מחיר, תחרות וסיכונים, ויבדוק אם זה באמת יכול לעבוד.</p>
+<button class="primary" id="aiBtn">התחל ניתוח עמוק</button>
+<div id="aiThinking" class="hidden"><p id="aiStep">קורא את הרעיון וההערות…</p><div class="progress"><i id="aiBar"></i></div></div>
+<div id="aiResult" class="aiResult"></div>
+</div>
 <button class="primary" id="copyBtn">העתקת התוצאה</button>
 <button class="ghost full" id="againBtn">בדיקת רעיון אחר</button>
 </section>

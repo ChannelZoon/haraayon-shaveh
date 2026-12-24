@@ -46,6 +46,14 @@
 <h2>🧠 הניתוח העמוק</h2>
 <div id="aiThinking" class="hidden"><p id="aiStep">קורא את הרעיון, ההערות והתשובות…</p><div class="progress"><i id="aiBar"></i></div></div>
 <div id="aiResult" class="aiResult"></div>
+<div id="followup" class="hidden">
+<h3>💬 לשאול את ה-AI על הניתוח</h3>
+<div id="chatLog" class="aiResult"></div>
+<label>השאלה שלך
+<textarea id="followupText" maxlength="1000" rows="3" placeholder="למשל: איך אני בודק ביקוש בלי להוציא כסף?"></textarea>
+</label>
+<button class="primary" id="askBtn">שאל את ה-AI</button>
+</div>
 <button class="ghost full" id="againBtn">ניתוח רעיון אחר</button>
 </section>
 <footer>הניתוח הוא כלי חשיבה, לא הבטחה להצלחה. לפני שמוציאים כסף — בודקים ביקוש אמיתי.</footer>

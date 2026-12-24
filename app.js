@@ -29,13 +29,28 @@ function render(){
 }
 $("backBtn").onclick=()=>{if(step){step--;render()}};
 function result(){
- let score=0,strengths=[],risks=[];
- questions.forEach((item,i)=>{const opt=item.o[answers[i]];score+=opt[2];if(opt[3])strengths.push(opt[3]);if(opt[4])risks.push(opt[4])});
- score=Math.min(100,score);
- const idea=$("idea").value.trim()||"הרעיון שלך";
+ let raw=0,min=0,max=0,strengths=[],risks=[];
+ questions.forEach((item,i)=>{
+  const scores=item.o.map(o=>o[2]);min+=Math.min(...scores);max+=Math.max(...scores);
+  const opt=item.o[answers[i]];raw+=opt[2];
+  if(opt[3])strengths.push(opt[3]);if(opt[4])risks.push(opt[4]);
+ });
+ let score=Math.round((raw-min)/(max-min)*100);
+ const ideaText=$("idea").value.trim();
+ const idea=ideaText||"הרעיון שלך";
+ // ניתוח ההצעה עצמה כפי שנכתבה
+ if(!ideaText){score-=15;risks.unshift("לא כתבת מה ההצעה בכלל, אז אי אפשר לשפוט אותה");}
+ else if(ideaText.length<12){score-=10;risks.unshift("ההצעה כתובה קצר ומעורפל מדי: לא ברור מה מוכרים ולמי");}
+ else if(ideaText.length>=30){score+=4;strengths.unshift("ההצעה כתובה בצורה מפורטת יחסית");}
+ const badWords=["לכולם","להתעשר","בלי עבודה","כסף קל","בחינם לכולם","מיליון"];
+ const foundBad=badWords.filter(w=>ideaText.includes(w));
+ if(foundBad.length){score-=8*foundBad.length;risks.unshift("ההצעה נשמעת כמו הבטחה לא ריאלית, וזה מרחיק לקוחות");}
+ const goodWords=["לילדים","לנוער","לתלמידים","לעסקים","להורים","בשכונה","בבית ספר","₪","שקל"];
+ if(goodWords.some(w=>ideaText.includes(w))){score+=4;strengths.unshift("בהצעה מוזכר קהל או מחיר ספציפי");}
+ score=Math.max(0,Math.min(100,score));
  $("score").textContent=score;
  $("verdict").textContent=score>=75?"רעיון מבטיח!":score>=55?"יש פוטנציאל, עם תיקונים":score>=35?"צריך עוד עבודה":"כדאי לחשוב מחדש";
- $("summary").textContent=`${idea}: יש לך בסיס ${score>=55?"טוב":"ראשוני"}. הצעד החשוב עכשיו הוא לבדוק ביקוש אמיתי לפני שמוציאים כסף.`;
+ $("summary").textContent=score<25?`${idea}: במצב הנוכחי זה עדיין לא עסק. צריך קהל ברור, בעיה אמיתית ובדיקת ביקוש לפני כל הוצאה.`:`${idea}: יש לך בסיס ${score>=55?"טוב":"ראשוני"}. הצעד החשוב עכשיו הוא לבדוק ביקוש אמיתי לפני שמוציאים כסף.`;
  if(!strengths.length)strengths.push("יש רעיון ראשוני שאפשר לשפר");
  if(!risks.length)risks.push("עדיין צריך לבדוק ביקוש אמיתי בשטח");
  $("strengths").innerHTML=strengths.slice(0,4).map(x=>`<li>${x}</li>`).join("");

@@ -71,7 +71,7 @@ $("aiBtn").onclick=async()=>{
  let i=0;stepEl.textContent=steps[0];bar.style.width="15%";
  const timer=setInterval(()=>{i=Math.min(i+1,steps.length-1);stepEl.textContent=steps[i];bar.style.width=(15+i*18)+"%"},2200);
  try{
-  const answersText=questions.map((q,j)=>`${q.q} ${q.o[answers[j]][0]}`).join("\n");
+  const answersText=answers.length===questions.length?questions.map((q,j)=>`${q.q} ${q.o[answers[j]][0]}`).join("\n"):"המשתמש בחר ניתוח עמוק ישיר בלי שאלון";
   const res=await fetch("/api/analyze",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({idea:$("idea").value.trim(),category:$("category").value,notes:$("notes").value.trim(),answers:answersText,score:$("score").textContent})});
   const data=await res.json();
   if(!res.ok)throw new Error(data.error||"הניתוח נכשל");
@@ -82,4 +82,11 @@ $("aiBtn").onclick=async()=>{
  }finally{
   clearInterval(timer);btn.disabled=false;btn.textContent="ניתוח עמוק נוסף";
  }
+};
+$("directAiBtn").onclick=()=>{
+ if(!$("idea").value.trim()&&!$("notes").value.trim()){$("idea").focus();$("idea").placeholder="כתוב קודם את הרעיון או הערות";return}
+ answers=[];$("score").textContent="—";$("verdict").textContent="ניתוח עמוק";$("summary").textContent="ה-AI בודק את הרעיון וההערות לעומק…";
+ $("strengths").innerHTML="";$("risks").innerHTML="";$("steps").innerHTML="";
+ show("result");window.scrollTo({top:0,behavior:"smooth"});
+ $("aiBtn").click();
 };

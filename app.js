@@ -9,27 +9,27 @@ const questions=[
 {q:"כמה זמן יש לך בשבוע?",hint:"באמת, לא בערך",o:["כמעט אין","שעה–שעתיים","3–6 שעות","יותר מ-6 שעות"]},
 {q:"בדקת אם אנשים רוצים את זה?",hint:"לייק לא נחשב ביקוש",o:["לא בדקתי","שאלתי חברים","אנשים אמרו שישלמו","כבר היו הזמנות או מכירות"]}
 ];
-let step=0,answers=[];
+let step=0,answers=[],questionNotes=[];
 function show(id){["start","quiz","result"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
 function render(){
  const item=questions[step];
  $("stepText").textContent=`שאלה ${step+1} מתוך ${questions.length}`;
  $("leftText").textContent=step===questions.length-1?"אחרונה, ואז ניתוח עמוק":"";
  $("bar").style.width=((step)/questions.length*100)+"%";
- $("question").textContent=item.q;$("hint").textContent=item.hint;
+ $("question").textContent=item.q;$("hint").textContent=item.hint;$("questionNotes").value=questionNotes[step]||"";
  $("backBtn").style.visibility=step===0?"hidden":"visible";
  const box=$("options");box.innerHTML="";
  item.o.forEach((text,i)=>{
   const b=document.createElement("button");b.className="option"+(answers[step]===i?" selected":"");b.textContent=text;
-  b.onclick=()=>{answers[step]=i;if(step<questions.length-1){step++;render()}else analyze()};
+  b.onclick=()=>{answers[step]=i;questionNotes[step]=$("questionNotes").value.trim();if(step<questions.length-1){step++;render()}else analyze()};
   box.appendChild(b);
  });
 }
 $("startBtn").onclick=()=>{
  if(!$("idea").value.trim()&&!$("notes").value.trim()){$("idea").focus();$("idea").placeholder="כתוב קודם את הרעיון או הערות";return}
- step=0;answers=[];show("quiz");render();window.scrollTo({top:0,behavior:"smooth"});
+ step=0;answers=[];questionNotes=[];show("quiz");render();window.scrollTo({top:0,behavior:"smooth"});
 };
-$("backBtn").onclick=()=>{if(step>0){step--;render()}};
+$("backBtn").onclick=()=>{questionNotes[step]=$("questionNotes").value.trim();if(step>0){step--;render()}};
 $("againBtn").onclick=()=>{show("start");window.scrollTo({top:0,behavior:"smooth"})};
 async function analyze(){
  show("result");window.scrollTo({top:0,behavior:"smooth"});
@@ -39,7 +39,7 @@ async function analyze(){
  let i=0;stepEl.textContent=steps[0];bar.style.width="15%";
  const timer=setInterval(()=>{i=Math.min(i+1,steps.length-1);stepEl.textContent=steps[i];bar.style.width=(15+i*18)+"%"},2200);
  try{
-  const answersText=questions.map((q,j)=>`${q.q} ${q.o[answers[j]]}`).join("\n");
+  const answersText=questions.map((q,j)=>`${q.q} ${q.o[answers[j]]}${questionNotes[j]?`\nהערת המשתמש לשאלה: ${questionNotes[j]}`:""}`).join("\n");
   const res=await fetch("/api/analyze",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({idea:$("idea").value.trim(),category:$("category").value,notes:$("notes").value.trim(),answers:answersText,score:""})});
   const data=await res.json();
   if(!res.ok)throw new Error(data.error||"הניתוח נכשל");

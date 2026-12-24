@@ -10,7 +10,7 @@ const questions=[
 {q:"כמה זמן יש לך בשבוע?",hint:"באמת, לא בערך",o:["כמעט אין","שעה–שעתיים","3–6 שעות","יותר מ-6 שעות"]},
 {q:"בדקת אם אנשים רוצים את זה?",hint:"לייק לא נחשב ביקוש",o:["לא בדקתי","שאלתי חברים","אנשים אמרו שישלמו","כבר היו הזמנות או מכירות"]}
 ];
-let step=0,answers=[],questionNotes=[];
+let step=0,answers=[],questionNotes=[],conversation="";
 function show(id){["start","quiz","result"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
 function render(){
  const item=questions[step];
@@ -45,9 +45,24 @@ async function analyze(){
   const data=await res.json();
   if(!res.ok)throw new Error(data.error||"הניתוח נכשל");
   bar.style.width="100%";stepEl.textContent="הניתוח מוכן ✓";
-  out.textContent=data.analysis;
+  out.textContent=data.analysis;conversation=data.analysis;$("chatLog").textContent="";$("followup").classList.remove("hidden");
  }catch(e){
   stepEl.textContent="משהו השתבש";
   out.textContent="לא הצלחתי להשלים את הניתוח כרגע. נסה שוב בעוד רגע.";
  }finally{clearInterval(timer)}
 }
+$("askBtn").onclick=async()=>{
+ const q=$("followupText").value.trim();if(!q){$("followupText").focus();return}
+ const btn=$("askBtn");btn.disabled=true;btn.textContent="ה-AI חושב…";
+ $("chatLog").textContent+=($("chatLog").textContent?"\n\n":"")+"אתה: "+q+"\n\nAI: חושב…";
+ try{
+  const answersText=questions.map((item,j)=>`${item.q} ${item.o[answers[j]]}${questionNotes[j]?`\nהערת המשתמש לשאלה: ${questionNotes[j]}`:""}`).join("\n");
+  const res=await fetch("/api/analyze",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({idea:$("idea").value.trim(),category:$("category").value,notes:$("notes").value.trim(),answers:answersText,followup:q,previous:conversation})});
+  const data=await res.json();if(!res.ok)throw new Error(data.error||"failed");
+  $("chatLog").textContent=$("chatLog").textContent.replace("AI: חושב…","AI: "+data.analysis);
+  conversation+="\n\nשאלת המשתמש: "+q+"\nתשובת AI: "+data.analysis;
+  $("followupText").value="";
+ }catch(e){
+  $("chatLog").textContent=$("chatLog").textContent.replace("AI: חושב…","AI: לא הצלחתי לענות כרגע, נסה שוב.");
+ }finally{btn.disabled=false;btn.textContent="שאל את ה-AI"}
+};

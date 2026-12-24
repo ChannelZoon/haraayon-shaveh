@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>הרעיון שווה? ניתוח עמוק של רעיון לעסק</title>
-<meta name="description" content="כותבים רעיון לעסק והערות, ו-AI מנתח לעומק אם זה באמת יכול לעבוד.">
+<meta name="description" content="עונים על שאלות קצרות על רעיון לעסק, ו-AI מנתח לעומק אם זה באמת יכול לעבוד.">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <main class="app">
 <header>
 <div class="logo">💡</div>
-<div><h1>הרעיון <span>שווה?</span></h1><p>ניתוח עמוק של רעיון לעסק — בלי שאלון ובלי סיבוכים</p></div>
+<div><h1>הרעיון <span>שווה?</span></h1><p>שאלות קצרות, ואז ניתוח עמוק של AI</p></div>
 </header>
 
 <section id="start" class="card">
@@ -24,15 +24,24 @@
 <option>מוצר</option><option>שירות</option><option>אוכל</option><option>דיגיטל / אתר / אפליקציה</option><option>אחר</option>
 </select></label>
 <label>הערות חופשיות
-<textarea id="notes" maxlength="1500" rows="7" placeholder="כתוב כל מה שחשוב: למי מוכרים, מחיר, עלויות, איך מייצרים או נותנים את השירות, מתחרים, כמה זמן יש לך ומה כבר בדקת"></textarea>
+<textarea id="notes" maxlength="1500" rows="6" placeholder="כתוב כל מה שחשוב: למי מוכרים, מחיר, עלויות, איך מייצרים או נותנים את השירות, מתחרים, כמה זמן יש לך ומה כבר בדקת"></textarea>
 </label>
-<button class="primary" id="aiBtn">🧠 ניתוח עמוק</button>
-<p class="note">חינם • בלי הרשמה</p>
+<button class="primary" id="startBtn">התחל שאלות ←</button>
+<p class="note">חינם • בלי הרשמה • בסוף מקבלים ניתוח עמוק</p>
+</section>
+
+<section id="quiz" class="card hidden">
+<div class="progressTop"><b id="stepText"></b><span id="leftText"></span></div>
+<div class="progress"><i id="bar"></i></div>
+<h2 id="question"></h2>
+<p id="hint" class="hint"></p>
+<div id="options"></div>
+<button class="ghost" id="backBtn">חזרה</button>
 </section>
 
 <section id="result" class="card aiCard hidden">
 <h2>🧠 הניתוח העמוק</h2>
-<div id="aiThinking" class="hidden"><p id="aiStep">קורא את הרעיון וההערות…</p><div class="progress"><i id="aiBar"></i></div></div>
+<div id="aiThinking" class="hidden"><p id="aiStep">קורא את הרעיון, ההערות והתשובות…</p><div class="progress"><i id="aiBar"></i></div></div>
 <div id="aiResult" class="aiResult"></div>
 <button class="ghost full" id="againBtn">ניתוח רעיון אחר</button>
 </section>

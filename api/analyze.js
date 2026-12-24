@@ -44,7 +44,7 @@ ${answers}
       }
     );
     const data = await response.json();
-    if (!response.ok) return res.status(502).json({ error: "AI provider error" });
+    if (!response.ok) return res.status(502).json({ error: "AI provider error", status: response.status, detail: String(data?.error?.message || "").slice(0, 300) });
     const analysis = data?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("\n").trim();
     if (!analysis) return res.status(502).json({ error: "Empty AI response" });
     return res.status(200).json({ analysis });

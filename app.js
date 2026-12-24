@@ -64,3 +64,22 @@ $("copyBtn").onclick=async()=>{
  const text=`הרעיון שווה? הציון שלי: ${$("score").textContent}/100\n${$("verdict").textContent}\n${$("summary").textContent}`;
  try{await navigator.clipboard.writeText(text);$("copyBtn").textContent="הועתק ✓"}catch{$("copyBtn").textContent="לא הצליח להעתיק"}
 };
+$("aiBtn").onclick=async()=>{
+ const btn=$("aiBtn"),box=$("aiThinking"),stepEl=$("aiStep"),bar=$("aiBar"),out=$("aiResult");
+ btn.disabled=true;btn.textContent="מנתח…";out.textContent="";box.classList.remove("hidden");
+ const steps=["קורא את הרעיון וההערות…","בודק מי הלקוח ולמה שישלם…","חושב על מחיר, עלויות ורווח…","בודק תחרות וסיכונים…","בונה תוכנית בדיקה אמיתית…"];
+ let i=0;stepEl.textContent=steps[0];bar.style.width="15%";
+ const timer=setInterval(()=>{i=Math.min(i+1,steps.length-1);stepEl.textContent=steps[i];bar.style.width=(15+i*18)+"%"},2200);
+ try{
+  const answersText=questions.map((q,j)=>`${q.q} ${q.o[answers[j]][0]}`).join("\n");
+  const res=await fetch("/api/analyze",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({idea:$("idea").value.trim(),category:$("category").value,notes:$("notes").value.trim(),answers:answersText,score:$("score").textContent})});
+  const data=await res.json();
+  if(!res.ok)throw new Error(data.error||"הניתוח נכשל");
+  bar.style.width="100%";stepEl.textContent="הניתוח מוכן ✓";
+  out.textContent=data.analysis;
+ }catch(e){
+  out.textContent="לא הצלחתי להשלים את ניתוח ה-AI כרגע. נסה שוב בעוד רגע.";
+ }finally{
+  clearInterval(timer);btn.disabled=false;btn.textContent="ניתוח עמוק נוסף";
+ }
+};

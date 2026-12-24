@@ -6,7 +6,7 @@ export default async function handler(req, res) {
   const idea = String(req.body?.idea || "").slice(0, 300);
   const category = String(req.body?.category || "").slice(0, 80);
   const notes = String(req.body?.notes || "").slice(0, 1500);
-  const answers = String(req.body?.answers || "").slice(0, 1500);
+  const answers = String(req.body?.answers || "").slice(0, 4000);
   const score = String(req.body?.score || "").slice(0, 10);
   if (!idea && !notes) return res.status(400).json({ error: "Missing idea" });
 
